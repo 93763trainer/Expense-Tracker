@@ -1,9 +1,8 @@
-```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PocketVault — Expense & Wishlist</title>
 
   <!-- Mobile PWA Meta Tags -->
@@ -15,7 +14,7 @@
   <meta name="description" content="Ultra-fast student pocket-money expense tracker and postponed wishlist vault." />
 
   <!-- Inline SVG Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23121216'/%3E%3Crect x='6' y='6' width='88' height='88' rx='20' fill='none' stroke='%236366f1' stroke-width='4'/%3E%3Ctext x='50' y='68' font-family='sans-serif' font-size='54' font-weight='bold' fill='%2310b981' text-anchor='middle'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23121216'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='sans-serif' font-weight='bold' font-size='34' fill='%2322c55e'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
 
   <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -37,14 +36,13 @@
             card: '#121216',
             elevated: '#1e1e24',
             subtle: '#26262e',
-          }
-        }
-      }
+          },
+        },
+      },
     };
   </script>
 
   <style>
-    /* Base AMOLED Styling & Smooth Mobile UX */
     html, body {
       background-color: #000000;
       color: #f4f4f5;
@@ -52,243 +50,202 @@
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
     }
-
-    /* Hide scrollbars cleanly on horizontal pill lists */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .pill-active {
+      background-color: #6366f1 !important;
+      border-color: #818cf8 !important;
+      color: #ffffff !important;
     }
-
-    /* Safe area padding for modern mobile screens */
-    .pb-safe {
-      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
-    }
-
-    /* Modal slide-up animation */
-    @keyframes slideUp {
-      from { transform: translateY(24px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .animate-slide-up {
-      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* Toast fade animation */
-    @keyframes toastIn {
-      from { transform: translate(-50%, 16px); opacity: 0; }
-      to { transform: translate(-50%, 0); opacity: 1; }
-    }
-    .animate-toast {
-      animation: toastIn 0.2s ease-out forwards;
-    }
-
-    /* Custom date input dark icon fix */
-    input[type="date"]::-webkit-calendar-picker-indicator {
-      filter: invert(1);
-      opacity: 0.7;
+    .safe-pb {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
     }
   </style>
 </head>
-<body class="bg-amoled text-zinc-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+<body class="bg-amoled text-zinc-100 min-h-screen antialiased selection:bg-indigo-500/30">
 
-  <!-- Main Mobile-First App Container -->
-  <div class="max-w-md mx-auto min-h-screen flex flex-col relative pb-28">
+  <div class="max-w-md mx-auto min-h-screen flex flex-col relative">
 
-    <!-- Top App Header -->
-    <header class="sticky top-0 z-30 bg-amoled/90 backdrop-blur-md border-b border-subtle px-4 py-3.5 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-elevated border border-indigo-500/40 flex items-center justify-center text-emerald-400 font-extrabold text-lg shadow-sm">
+    <!-- ==================== HEADER ==================== -->
+    <header class="sticky top-0 z-30 bg-amoled/90 backdrop-blur-md border-b border-subtle/60 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-emerald-400 font-bold text-lg">
           ₹
         </div>
         <div>
-          <h1 class="text-base font-bold tracking-tight text-white leading-none">PocketVault</h1>
-          <p id="syncBadgeText" class="text-[11px] text-zinc-400 mt-0.5 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
-            Offline Ready
-          </p>
+          <h1 class="text-base font-bold tracking-tight text-white leading-tight">PocketVault</h1>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="syncStatusText" class="text-[11px] text-zinc-400 font-medium">Offline Ready</span>
+          </div>
         </div>
       </div>
 
-      <!-- Contextual Right Header Button -->
-      <button id="headerSummaryBtn" onclick="openSummaryModal()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-elevated border border-subtle text-indigo-300 hover:bg-subtle active:scale-95 transition flex items-center gap-1.5">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+      <button onclick="openSummaryModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-subtle text-xs font-semibold text-zinc-200 active:scale-95 transition">
+        <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+        </svg>
         Summary
       </button>
     </header>
 
-    <!-- ========================================== -->
-    <!-- TAB 1: EXPENSES (MONTHLY TRACKER)          -->
-    <!-- ========================================== -->
-    <main id="tab-expenses" class="flex-1 px-4 pt-4 space-y-4">
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 px-4 pt-4 safe-pb space-y-4">
 
-      <!-- Month Selector -->
-      <div class="flex items-center justify-between bg-card border border-subtle rounded-2xl px-2 py-1.5">
-        <button onclick="changeMonth(-1)" aria-label="Previous Month" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-elevated active:scale-95 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-        </button>
-        <div class="text-center">
-          <span id="currentMonthLabel" class="text-sm font-bold text-white tracking-wide">Dec 2026</span>
-        </div>
-        <button onclick="changeMonth(1)" aria-label="Next Month" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-elevated active:scale-95 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-        </button>
-      </div>
+      <!-- ==================== TAB 1: EXPENSES ==================== -->
+      <section id="tab-expenses" class="space-y-4">
 
-      <!-- Top Budget Card -->
-      <section class="bg-card border border-subtle rounded-3xl p-5 shadow-lg relative overflow-hidden">
-        <div class="flex items-start justify-between mb-4">
-          <div>
-            <p class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Remaining Balance</p>
-            <h2 id="remainingBalanceEl" class="text-3xl font-extrabold text-emerald-400 tracking-tight mt-1">₹0</h2>
-          </div>
-          <button onclick="openAllowanceModal()" class="text-right group bg-elevated/80 hover:bg-elevated border border-subtle rounded-2xl px-3 py-2 active:scale-95 transition">
-            <p class="text-[11px] text-zinc-400 flex items-center justify-end gap-1">
-              Allowance
-              <svg class="w-3 h-3 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-            </p>
-            <p id="monthlyAllowanceEl" class="text-sm font-bold text-white mt-0.5">₹0</p>
+        <!-- Month Selector -->
+        <div class="flex items-center justify-between bg-card border border-subtle rounded-2xl px-3 py-2.5">
+          <button onclick="changeMonth(-1)" aria-label="Previous Month" class="w-9 h-9 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-elevated active:scale-90 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <span id="currentMonthLabel" class="text-sm font-bold tracking-wide text-white">Dec 2026</span>
+          <button onclick="changeMonth(1)" aria-label="Next Month" class="w-9 h-9 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-elevated active:scale-90 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
           </button>
         </div>
 
-        <!-- Progress Bar -->
-        <div class="w-full h-2.5 bg-elevated rounded-full overflow-hidden border border-subtle/60">
-          <div id="budgetProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
-        </div>
-
-        <div class="flex items-center justify-between mt-3 text-xs">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-            <span class="text-zinc-400">Spent:</span>
-            <span id="totalSpentEl" class="font-bold text-rose-400">₹0</span>
-          </div>
-          <span id="budgetPercentEl" class="text-zinc-400 font-medium">0% used</span>
-        </div>
-      </section>
-
-      <!-- Expenses List Header -->
-      <div class="flex items-center justify-between pt-1">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Transactions</h3>
-        <span id="expenseCountEl" class="text-xs text-zinc-500 font-medium">0 items</span>
-      </div>
-
-      <!-- Chronological Expenses List -->
-      <div id="expenseListContainer" class="space-y-2.5">
-        <!-- Populated dynamically via JS -->
-      </div>
-    </main>
-
-    <!-- ========================================== -->
-    <!-- TAB 2: POSTPONED WISHLIST VAULT            -->
-    <!-- ========================================== -->
-    <main id="tab-wishlist" class="hidden flex-1 px-4 pt-4 space-y-4">
-
-      <!-- Wishlist Summary Card -->
-      <section class="bg-card border border-subtle rounded-3xl p-5 flex items-center justify-between">
-        <div>
-          <p class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Postponed Total</p>
-          <h2 id="wishlistTotalEl" class="text-2xl font-extrabold text-indigo-400 tracking-tight mt-1">₹0</h2>
-        </div>
-        <div class="text-right">
-          <span id="wishlistCountBadge" class="inline-flex items-center px-3 py-1.5 rounded-xl bg-elevated border border-subtle text-xs font-semibold text-zinc-200">
-            0 Saved
-          </span>
-        </div>
-      </section>
-
-      <!-- Priority Filter Pills -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" id="wishlistFilterBar">
-        <button onclick="setWishlistFilter('All')" data-filter="All" class="wishlist-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap bg-indigo-600 text-white">All</button>
-        <button onclick="setWishlistFilter('Urgent')" data-filter="Urgent" class="wishlist-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap bg-card border border-subtle text-zinc-400">Urgent</button>
-        <button onclick="setWishlistFilter('Next Month')" data-filter="Next Month" class="wishlist-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap bg-card border border-subtle text-zinc-400">Next Month</button>
-        <button onclick="setWishlistFilter('Someday')" data-filter="Someday" class="wishlist-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap bg-card border border-subtle text-zinc-400">Someday</button>
-      </div>
-
-      <!-- Wishlist Cards Container -->
-      <div id="wishlistContainer" class="space-y-3">
-        <!-- Populated dynamically via JS -->
-      </div>
-    </main>
-
-    <!-- ========================================== -->
-    <!-- TAB 3: SETTINGS, BACKUP & FIREBASE SYNC    -->
-    <!-- ========================================== -->
-    <main id="tab-settings" class="hidden flex-1 px-4 pt-4 space-y-4">
-
-      <!-- Local Data Backup Card -->
-      <section class="bg-card border border-subtle rounded-3xl p-5 space-y-3.5">
-        <div>
-          <h2 class="text-sm font-bold text-white flex items-center gap-2">
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            Data Backup & Export
-          </h2>
-          <p class="text-xs text-zinc-400 mt-1">Your data is stored safely on your device. Export a backup anytime.</p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="exportJSON()" class="py-2.5 px-3 rounded-2xl bg-elevated border border-subtle hover:border-indigo-500/50 text-xs font-semibold text-white active:scale-95 transition flex items-center justify-center gap-1.5">
-            <span>Export JSON</span>
-          </button>
-          <button onclick="exportCSV()" class="py-2.5 px-3 rounded-2xl bg-elevated border border-subtle hover:border-emerald-500/50 text-xs font-semibold text-emerald-300 active:scale-95 transition flex items-center justify-center gap-1.5">
-            <span>Export CSV</span>
-          </button>
-        </div>
-
-        <label class="w-full py-2.5 px-3 rounded-2xl bg-indigo-600/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer hover:bg-indigo-600/25 active:scale-95 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-          <span>Import JSON Backup</span>
-          <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importJSON(event)" />
-        </label>
-      </section>
-
-      <!-- Optional Firebase Cloud Sync Card -->
-      <section class="bg-card border border-subtle rounded-3xl p-5 space-y-3.5">
-        <div class="flex items-start justify-between">
-          <div>
-            <h2 class="text-sm font-bold text-white flex items-center gap-2">
-              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
-              Firebase Cloud Sync (Optional)
-            </h2>
-            <p class="text-xs text-zinc-400 mt-1">Sync expenses & wishlist across phones in real-time.</p>
-          </div>
-        </div>
-
-        <!-- Auth Status Box (Shown when connected) -->
-        <div id="firebaseUserBox" class="hidden bg-elevated border border-emerald-500/30 rounded-2xl p-3 flex items-center justify-between">
-          <div class="min-w-0 pr-2">
-            <p class="text-xs font-bold text-emerald-400">Synced with Cloud</p>
-            <p id="firebaseUserEmail" class="text-[11px] text-zinc-300 truncate"></p>
-          </div>
-          <button onclick="firebaseSignOut()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs font-semibold active:scale-95 transition">
-            Sign Out
-          </button>
-        </div>
-
-        <!-- Config Input -->
-        <div class="space-y-2">
-          <label for="firebaseConfigInput" class="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Paste firebaseConfig JSON</label>
-          <textarea id="firebaseConfigInput" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full rounded-2xl bg-amoled border border-subtle p-3 text-xs font-mono text-zinc-200 focus:outline-none focus:border-indigo-500 transition"></textarea>
-          <div class="flex gap-2">
-            <button onclick="saveFirebaseConfig()" class="flex-1 py-2.5 rounded-2xl bg-elevated border border-subtle text-xs font-semibold text-white hover:bg-subtle active:scale-95 transition">
-              Save Config
-            </button>
-            <button id="googleSignInBtn" onclick="firebaseGoogleSignIn()" class="flex-1 py-2.5 rounded-2xl bg-indigo-600 text-xs font-semibold text-white hover:bg-indigo-500 active:scale-95 transition">
-              Sign in with Google
+        <!-- Balance & Allowance Card -->
+        <div class="bg-card border border-subtle rounded-3xl p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Remaining Balance</p>
+              <p id="remainingBalance" class="text-3xl font-extrabold text-emerald-400 mt-1 tracking-tight">₹0</p>
+            </div>
+            <button onclick="openAllowanceModal()" class="bg-elevated border border-subtle rounded-2xl px-3.5 py-2 text-right active:scale-95 transition">
+              <div class="flex items-center justify-end gap-1 text-[11px] text-zinc-400 font-medium">
+                <span>Allowance</span>
+                <svg class="w-3 h-3 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </div>
+              <p id="allowanceDisplay" class="text-sm font-bold text-white mt-0.5">₹0</p>
             </button>
           </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-2.5 bg-elevated rounded-full overflow-hidden">
+            <div id="budgetProgressBar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+              <span class="text-zinc-400">Spent:</span>
+              <span id="totalSpentDisplay" class="font-bold text-rose-400">₹0</span>
+            </div>
+            <span id="percentUsedDisplay" class="text-zinc-400 font-medium">0% used</span>
+          </div>
         </div>
 
-        <!-- Copyable Firestore Security Rules -->
-        <div class="pt-2 border-t border-subtle space-y-2">
+        <!-- Transactions List -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Transactions</h2>
+            <span id="txCountLabel" class="text-xs text-zinc-500 font-medium">0 items</span>
+          </div>
+          <div id="expenseList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: WISHLIST VAULT ==================== -->
+      <section id="tab-wishlist" class="hidden space-y-4">
+
+        <!-- Wishlist Summary Card -->
+        <div class="bg-card border border-subtle rounded-3xl p-5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Postponed Wishlist</p>
+            <p id="wishlistTotalCost" class="text-2xl font-extrabold text-indigo-400 mt-1">₹0</p>
+          </div>
+          <div class="text-right">
+            <span id="wishlistCountBadge" class="inline-block px-3 py-1 rounded-full bg-elevated border border-subtle text-xs font-semibold text-zinc-300">0 saved</span>
+            <p class="text-[11px] text-zinc-500 mt-1">Tap "Bought" to log</p>
+          </div>
+        </div>
+
+        <!-- Priority Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="setWishlistFilter('All')" id="wf-All" class="wf-pill pill-active px-3.5 py-1.5 rounded-full bg-card border border-subtle text-xs font-semibold text-zinc-300 whitespace-nowrap transition">All</button>
+          <button onclick="setWishlistFilter('Urgent')" id="wf-Urgent" class="wf-pill px-3.5 py-1.5 rounded-full bg-card border border-subtle text-xs font-semibold text-zinc-300 whitespace-nowrap transition">Urgent</button>
+          <button onclick="setWishlistFilter('Next Month')" id="wf-Next Month" class="wf-pill px-3.5 py-1.5 rounded-full bg-card border border-subtle text-xs font-semibold text-zinc-300 whitespace-nowrap transition">Next Month</button>
+          <button onclick="setWishlistFilter('Someday')" id="wf-Someday" class="wf-pill px-3.5 py-1.5 rounded-full bg-card border border-subtle text-xs font-semibold text-zinc-300 whitespace-nowrap transition">Someday</button>
+        </div>
+
+        <!-- Wishlist Items Container -->
+        <div id="wishlistList" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== TAB 3: SETTINGS ==================== -->
+      <section id="tab-settings" class="hidden space-y-4">
+
+        <!-- Backup & Export Card -->
+        <div class="bg-card border border-subtle rounded-3xl p-5 space-y-3.5">
+          <div>
+            <h2 class="text-sm font-bold text-white">Local Backup & Export</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">Save a copy on your phone so your history is always safe.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="exportJSON()" class="py-2.5 px-3 rounded-xl bg-elevated border border-subtle text-xs font-semibold text-white active:scale-95 transition flex items-center justify-center gap-1.5">
+              <span>⬇</span> Backup JSON
+            </button>
+            <button onclick="exportCSV()" class="py-2.5 px-3 rounded-xl bg-elevated border border-subtle text-xs font-semibold text-white active:scale-95 transition flex items-center justify-center gap-1.5">
+              <span>📊</span> Export CSV
+            </button>
+          </div>
+
+          <label class="w-full py-2.5 px-3 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-xs font-semibold text-indigo-300 active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>⬆</span> Import JSON Backup
+            <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importJSON(event)" />
+          </label>
+        </div>
+
+        <!-- Firebase Cloud Sync Card -->
+        <div class="bg-card border border-subtle rounded-3xl p-5 space-y-3.5">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Firestore Security Rules</span>
-            <button onclick="copySecurityRules()" class="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 active:scale-95 transition">
-              Copy Rules
-            </button>
+            <div>
+              <h2 class="text-sm font-bold text-white">Firebase Cloud Sync</h2>
+              <p class="text-xs text-zinc-400 mt-0.5">Optional: Sync across multiple phones in real time.</p>
+            </div>
+            <span id="fbBadge" class="px-2.5 py-1 rounded-full bg-elevated text-[11px] font-semibold text-zinc-400">Off</span>
           </div>
-          <pre id="firestoreRulesCode" class="bg-amoled border border-subtle rounded-2xl p-3 text-[11px] font-mono text-zinc-400 overflow-x-auto leading-relaxed">rules_version = '2';
+
+          <!-- Logged-in User Info (hidden by default) -->
+          <div id="fbUserBox" class="hidden bg-elevated border border-subtle rounded-2xl p-3.5 flex items-center justify-between">
+            <div class="min-w-0">
+              <p id="fbUserEmail" class="text-xs font-semibold text-white truncate">Signed in</p>
+              <p class="text-[11px] text-emerald-400 mt-0.5">Real-time Firestore sync active</p>
+            </div>
+            <button onclick="firebaseSignOutUser()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-semibold active:scale-95">Sign Out</button>
+          </div>
+
+          <!-- Firebase Config Form -->
+          <div id="fbSetupBox" class="space-y-2.5">
+            <textarea id="fbConfigInput" rows="4" placeholder='Paste firebaseConfig JSON here, e.g. {"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full bg-amoled border border-subtle rounded-xl p-3 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-indigo-500 font-mono"></textarea>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="saveAndConnectFirebase()" class="py-2.5 rounded-xl bg-indigo-600 text-xs font-semibold text-white active:scale-95 transition">Save & Connect</button>
+              <button onclick="firebaseSignInGoogle()" id="fbGoogleBtn" class="py-2.5 rounded-xl bg-elevated border border-subtle text-xs font-semibold text-zinc-200 active:scale-95 transition">Google Sign-In</button>
+            </div>
+          </div>
+
+          <!-- Firestore Rules Snippet -->
+          <div class="pt-1 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-zinc-400">Firestore Security Rules</span>
+              <button onclick="copyRules()" class="text-[11px] font-semibold text-indigo-400 active:opacity-70">Copy Rules</button>
+            </div>
+            <pre id="firestoreRulesCode" class="bg-amoled border border-subtle rounded-xl p-3 text-[11px] text-zinc-400 overflow-x-auto font-mono leading-relaxed">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid}/data/{docId} {
@@ -297,47 +254,913 @@ service cloud.firestore {
     }
   }
 }</pre>
+          </div>
         </div>
-      </section>
 
-      <!-- App Info Footer -->
-      <p class="text-center text-[11px] text-zinc-600 pb-4">
-        PocketVault PWA • 100% Offline-First • Built for Students
-      </p>
+        <!-- Danger Zone -->
+        <div class="bg-card border border-rose-500/20 rounded-3xl p-5 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-rose-400">Reset All Local Data</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Deletes all expenses & wishlist items on this device.</p>
+          </div>
+          <button onclick="clearAllData()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-bold active:scale-95 transition">Clear</button>
+        </div>
+
+        <p class="text-center text-[11px] text-zinc-600 pb-4">
+          PocketVault PWA • 100% Offline-First • Built for Students
+        </p>
+      </section>
     </main>
 
-    <!-- ========================================== -->
-    <!-- FLOATING ACTION BUTTON (+)                 -->
-    <!-- ========================================== -->
-    <button id="fabButton" onclick="handleFabClick()" aria-label="Quick Add" class="fixed bottom-24 right-5 z-40 w-14 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 flex items-center justify-center active:scale-90 transition">
-      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+    <!-- ==================== FLOATING ACTION BUTTON (+) ==================== -->
+    <button id="fabButton" onclick="handleFabClick()" aria-label="Quick Add" class="fixed bottom-20 right-5 z-40 w-14 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 flex items-center justify-center active:scale-90 transition">
+      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
     </button>
 
-    <!-- ========================================== -->
-    <!-- FIXED BOTTOM NAVIGATION BAR (3 TABS)       -->
-    <!-- ========================================== -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-subtle pb-safe">
+    <!-- ==================== FIXED BOTTOM NAVIGATION BAR ==================== -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-subtle">
       <div class="max-w-md mx-auto grid grid-cols-3 h-16">
         <button onclick="switchTab('expenses')" id="nav-expenses" class="flex flex-col items-center justify-center gap-1 text-indigo-400 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
           <span class="text-[11px] font-semibold">Expenses</span>
         </button>
 
-        <button onclick="switchTab('wishlist')" id="nav-wishlist" class="flex flex-col items-center justify-center gap-1 text-zinc-500 hover:text-zinc-300 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+        <button onclick="switchTab('wishlist')" id="nav-wishlist" class="flex flex-col items-center justify-center gap-1 text-zinc-500 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
           <span class="text-[11px] font-semibold">Wishlist</span>
         </button>
 
-        <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center gap-1 text-zinc-500 hover:text-zinc-300 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center gap-1 text-zinc-500 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
           <span class="text-[11px] font-semibold">Settings</span>
         </button>
       </div>
     </nav>
   </div>
 
-  <!-- ========================================== -->
-  <!-- MODAL 1: QUICK-ADD EXPENSE                 -->
-  <!-- ========================================== -->
+  <!-- ==================== MODAL 1: QUICK-ADD EXPENSE ==================== -->
   <div id="expenseModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
-    <div class="w-full max-w-md bg-card border border-subtle
+    <div class="w-full max-w-md bg-card border border-subtle rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Quick-Add Expense</h3>
+        <button onclick="closeModal('expenseModal')" class="w-8 h-8 rounded-full bg-elevated text-zinc-400 flex items-center justify-center">✕</button>
+      </div>
+
+      <form onsubmit="saveExpense(event)" class="space-y-4">
+        <div>
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Amount (₹)</label>
+          <input id="expAmount" type="number" inputmode="decimal" step="any" min="1" required placeholder="0" class="w-full mt-1 bg-amoled border border-subtle rounded-2xl px-4 py-3 text-2xl font-extrabold text-white placeholder-zinc-700 focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <div>
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Category</label>
+          <div id="expCategoryPills" class="flex flex-wrap gap-2 mt-1.5">
+            <button type="button" onclick="selectCategory('Study')" class="cat-pill pill-active px-3.5 py-1.5 rounded-full bg-elevated border border-subtle text-xs font-semibold text-zinc-300">📚 Study</button>
+            <button type="button" onclick="selectCategory('Essentials')" class="cat-pill px-3.5 py-1.5 rounded-full bg-elevated border border-subtle text-xs font-semibold text-zinc-300">🧴 Essentials</button>
+            <button type="button" onclick="selectCategory('Food')" class="cat-pill px-3.5 py-1.5 rounded-full bg-elevated border border-subtle text-xs font-semibold text-zinc-300">🍲 Food</button>
+            <button type="button" onclick="selectCategory('Fashion')" class="cat-pill px-3.5 py-1.5 rounded-full bg-elevated border border-subtle text-xs font-semibold text-zinc-300">👕 Fashion</button>
+            <button type="button" onclick="selectCategory('Travel')" class="cat-pill px-3.5 py-1.5 rounded-full bg-elevated border border-subtle text-xs font-semibold text-zinc-300">🚌 Travel</button>
+            <button type="button" onclick="selectCategory('Other')" class="cat-pill px-3.5 py-1.5 rounded-full bg-elevated border border-subtle text-xs font-semibold text-zinc-300">📦 Other</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Note (Optional)</label>
+            <input id="expNote" type="text" maxlength="40" placeholder="e.g. Pen, Notebook" class="w-full mt-1 bg-amoled border border-subtle rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Date</label>
+            <input id="expDate" type="date" required class="w-full mt-1 bg-amoled border border-subtle rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-sm font-bold text-white active:scale-95 transition">Save Expense</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD POSTPONED WISHLIST ITEM ==================== -->
+  <div id="wishlistModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="w-full max-w-md bg-card border border-subtle rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Save Postponed Item</h3>
+        <button onclick="closeModal('wishlistModal')" class="w-8 h-8 rounded-full bg-elevated text-zinc-400 flex items-center justify-center">✕</button>
+      </div>
+
+      <form onsubmit="saveWishlistItem(event)" class="space-y-3.5">
+        <div>
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Product Name</label>
+          <input id="wishName" type="text" required placeholder="e.g. HC Verma Vol 2, Running Shoes" class="w-full mt-1 bg-amoled border border-subtle rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Est. Price (₹)</label>
+            <input id="wishPrice" type="number" inputmode="decimal" step="any" min="0" required placeholder="499" class="w-full mt-1 bg-amoled border border-subtle rounded-xl px-3.5 py-2.5 text-sm font-bold text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Category</label>
+            <select id="wishCategory" class="w-full mt-1 bg-amoled border border-subtle rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="Study">Study</option>
+              <option value="Essentials">Essentials</option>
+              <option value="Fashion">Fashion</option>
+              <option value="Food">Food</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Platform</label>
+          <div id="wishPlatformPills" class="flex flex-wrap gap-2 mt-1.5">
+            <button type="button" onclick="selectPlatform('Amazon')" class="plat-pill pill-active px-3 py-1.5 rounded-full bg-elevated border border-subtle text-xs font-semibold text-zinc-300">Amazon</button>
+            <button type="button" onclick="selectPlatform('Flipkart')" class="plat-pill px-3 py-1.5 rounded-full bg-elevated border border-subtle text-xs font-semibold text-zinc-300">Flipkart</button>
+            <button type="button" onclick="selectPlatform('Myntra')" class="plat-pill px-3 py-1.5 rounded-full bg-elevated border border-subtle text-xs font-semibold text-zinc-300">Myntra</button>
+            <button type="button" onclick="selectPlatform('Meesho')" class="plat-pill px-3 py-1.5 rounded-full bg-elevated border border-subtle text-xs font-semibold text-zinc-300">Meesho</button>
+            <button type="button" onclick="selectPlatform('Offline')" class="plat-pill px-3 py-1.5 rounded-full bg-elevated border border-subtle text-xs font-semibold text-zinc-300">Offline</button>
+            <button type="button" onclick="selectPlatform('Other')" class="plat-pill px-3 py-1.5 rounded-full bg-elevated border border-subtle text-xs font-semibold text-zinc-300">Other</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Product Link / URL (Optional)</label>
+          <input id="wishUrl" type="url" placeholder="https://amazon.in/..." class="w-full mt-1 bg-amoled border border-subtle rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <div>
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Priority</label>
+          <div id="wishPriorityPills" class="grid grid-cols-3 gap-2 mt-1.5">
+            <button type="button" onclick="selectPriority('Urgent')" class="prio-pill py-2 rounded-xl bg-elevated border border-subtle text-xs font-semibold text-zinc-300">🔥 Urgent</button>
+            <button type="button" onclick="selectPriority('Next Month')" class="prio-pill pill-active py-2 rounded-xl bg-elevated border border-subtle text-xs font-semibold text-zinc-300">📅 Next Month</button>
+            <button type="button" onclick="selectPriority('Someday')" class="prio-pill py-2 rounded-xl bg-elevated border border-subtle text-xs font-semibold text-zinc-300">✨ Someday</button>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-sm font-bold text-white active:scale-95 transition">Save to Vault</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: EDIT ALLOWANCE ==================== -->
+  <div id="allowanceModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="w-full max-w-md bg-card border border-subtle rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Set Monthly Allowance</h3>
+        <button onclick="closeModal('allowanceModal')" class="w-8 h-8 rounded-full bg-elevated text-zinc-400 flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="saveAllowance(event)" class="space-y-4">
+        <div>
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Allowance for <span id="allowanceMonthText"></span> (₹)</label>
+          <input id="allowanceInput" type="number" inputmode="decimal" step="any" min="0" required placeholder="e.g. 2000" class="w-full mt-1 bg-amoled border border-subtle rounded-2xl px-4 py-3 text-2xl font-extrabold text-white placeholder-zinc-700 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-sm font-bold text-white active:scale-95 transition">Update Allowance</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: MONTH-END SUMMARY ==================== -->
+  <div id="summaryModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="w-full max-w-md bg-card border border-subtle rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Month-End Summary</h3>
+          <p id="summaryMonthTitle" class="text-xs text-zinc-400">Dec 2026</p>
+        </div>
+        <button onclick="closeModal('summaryModal')" class="w-8 h-8 rounded-full bg-elevated text-zinc-400 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-elevated rounded-2xl p-3">
+          <p class="text-[10px] uppercase text-zinc-400 font-semibold">Allowance</p>
+          <p id="sumAllowance" class="text-sm font-bold text-white mt-1">₹0</p>
+        </div>
+        <div class="bg-elevated rounded-2xl p-3">
+          <p class="text-[10px] uppercase text-zinc-400 font-semibold">Spent</p>
+          <p id="sumSpent" class="text-sm font-bold text-rose-400 mt-1">₹0</p>
+        </div>
+        <div class="bg-elevated rounded-2xl p-3">
+          <p class="text-[10px] uppercase text-zinc-400 font-semibold">Left</p>
+          <p id="sumLeft" class="text-sm font-bold text-emerald-400 mt-1">₹0</p>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Category Breakdown</h4>
+        <div id="summaryCategoryList" class="space-y-2"></div>
+      </div>
+
+      <button onclick="copySummaryText()" class="w-full py-3 rounded-2xl bg-elevated border border-subtle text-xs font-bold text-indigo-300 active:scale-95 transition">📋 Copy Report for Parents</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-zinc-900 border border-subtle text-xs font-semibold text-white shadow-xl whitespace-nowrap"></div>
+
+  <!-- ==================== APP LOGIC ==================== -->
+  <script>
+    const STORAGE_KEY = 'pocketvault_data_v1';
+    const FB_CONFIG_KEY = 'pocketvault_fb_config';
+
+    const CATEGORY_META = {
+      Study:      { icon: '📚', color: 'bg-blue-500/15 text-blue-400' },
+      Essentials: { icon: '🧴', color: 'bg-teal-500/15 text-teal-400' },
+      Food:       { icon: '🍲', color: 'bg-amber-500/15 text-amber-400' },
+      Fashion:    { icon: '👕', color: 'bg-pink-500/15 text-pink-400' },
+      Travel:     { icon: '🚌', color: 'bg-cyan-500/15 text-cyan-400' },
+      Other:      { icon: '📦', color: 'bg-zinc-500/15 text-zinc-300' },
+    };
+
+    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+    let state = {
+      expenses: [],
+      wishlist: [],
+      allowances: {},
+      updatedAt: 0,
+    };
+
+    let activeTab = 'expenses';
+    let selectedDate = new Date();
+    let selectedCategory = 'Study';
+    let selectedPlatform = 'Amazon';
+    let selectedPriority = 'Next Month';
+    let wishlistFilter = 'All';
+
+    // Firebase runtime refs
+    let fbAuth = null;
+    let fbDb = null;
+    let fbUser = null;
+    let fbUnsubscribe = null;
+    let fbModule = null;
+
+    function getMonthKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    function getMonthLabel(dateObj) {
+      return `${MONTHS[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+    }
+
+    function formatINR(num) {
+      const val = Number(num) || 0;
+      const sign = val < 0 ? '-' : '';
+      return sign + '₹' + Math.abs(val).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.expenses = Array.isArray(parsed.expenses) ? parsed.expenses : [];
+          state.wishlist = Array.isArray(parsed.wishlist) ? parsed.wishlist : [];
+          state.allowances = parsed.allowances && typeof parsed.allowances === 'object' ? parsed.allowances : {};
+          state.updatedAt = parsed.updatedAt || 0;
+        }
+      } catch (e) {
+        console.error('Load error:', e);
+      }
+    }
+
+    function saveState(pushToCloud = true) {
+      state.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      if (pushToCloud && fbUser && fbDb && fbModule) {
+        pushStateToFirestore();
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      activeTab = tab;
+      ['expenses', 'wishlist', 'settings'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById('nav-' + t);
+        navBtn.classList.toggle('text-indigo-400', t === tab);
+        navBtn.classList.toggle('text-zinc-500', t !== tab);
+      });
+      document.getElementById('fabButton').classList.toggle('hidden', tab === 'settings');
+      renderAll();
+    }
+
+    function handleFabClick() {
+      if (activeTab === 'expenses') {
+        openExpenseModal();
+      } else if (activeTab === 'wishlist') {
+        openWishlistModal();
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // ==================== EXPENSES ====================
+    function changeMonth(delta) {
+      selectedDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + delta, 1);
+      renderExpenses();
+    }
+
+    function openExpenseModal() {
+      document.getElementById('expAmount').value = '';
+      document.getElementById('expNote').value = '';
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      document.getElementById('expDate').value = `${yyyy}-${mm}-${dd}`;
+      selectCategory('Study');
+      document.getElementById('expenseModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('expAmount').focus(), 100);
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.classList.toggle('pill-active', btn.textContent.includes(cat));
+      });
+    }
+
+    function saveExpense(e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById('expAmount').value);
+      const note = document.getElementById('expNote').value.trim();
+      const date = document.getElementById('expDate').value;
+      if (!amount || amount <= 0 || !date) return;
+
+      state.expenses.unshift({
+        id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        amount,
+        category: selectedCategory,
+        note,
+        date,
+        monthKey: date.slice(0, 7),
+      });
+
+      // Jump view to the month of the logged expense
+      const [y, m] = date.split('-').map(Number);
+      selectedDate = new Date(y, m - 1, 1);
+
+      closeModal('expenseModal');
+      saveState();
+      showToast('Expense added ✓');
+    }
+
+    function deleteExpense(id) {
+      if (!confirm('Delete this expense?')) return;
+      state.expenses = state.expenses.filter(item => item.id !== id);
+      saveState();
+      showToast('Expense deleted');
+    }
+
+    function openAllowanceModal() {
+      const key = getMonthKey(selectedDate);
+      document.getElementById('allowanceMonthText').textContent = getMonthLabel(selectedDate);
+      document.getElementById('allowanceInput').value = state.allowances[key] || '';
+      document.getElementById('allowanceModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('allowanceInput').focus(), 100);
+    }
+
+    function saveAllowance(e) {
+      e.preventDefault();
+      const val = parseFloat(document.getElementById('allowanceInput').value);
+      if (isNaN(val) || val < 0) return;
+      state.allowances[getMonthKey(selectedDate)] = val;
+      closeModal('allowanceModal');
+      saveState();
+      showToast('Allowance updated ✓');
+    }
+
+    function renderExpenses() {
+      const mKey = getMonthKey(selectedDate);
+      document.getElementById('currentMonthLabel').textContent = getMonthLabel(selectedDate);
+
+      const monthExpenses = state.expenses
+        .filter(e => (e.monthKey || (e.date || '').slice(0, 7)) === mKey)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const allowance = Number(state.allowances[mKey]) || 0;
+      const spent = monthExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const remaining = allowance - spent;
+      const pct = allowance > 0 ? Math.min(100, Math.round((spent / allowance) * 100)) : (spent > 0 ? 100 : 0);
+
+      const balEl = document.getElementById('remainingBalance');
+      balEl.textContent = formatINR(remaining);
+      balEl.className = `text-3xl font-extrabold mt-1 tracking-tight ${remaining < 0 ? 'text-rose-400' : 'text-emerald-400'}`;
+
+      document.getElementById('allowanceDisplay').textContent = formatINR(allowance);
+      document.getElementById('totalSpentDisplay').textContent = formatINR(spent);
+      document.getElementById('percentUsedDisplay').textContent = `${pct}% used`;
+
+      const bar = document.getElementById('budgetProgressBar');
+      bar.style.width = `${pct}%`;
+      bar.className = `h-full rounded-full transition-all duration-300 ${pct >= 90 ? 'bg-rose-500' : pct >= 70 ? 'bg-amber-500' : 'bg-indigo-500'}`;
+
+      document.getElementById('txCountLabel').textContent = `${monthExpenses.length} item${monthExpenses.length === 1 ? '' : 's'}`;
+
+      const listEl = document.getElementById('expenseList');
+      if (monthExpenses.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-card/60 border border-dashed border-subtle rounded-3xl p-8 text-center">
+            <p class="text-sm font-semibold text-zinc-400">No expenses logged for ${getMonthLabel(selectedDate)}</p>
+            <p class="text-xs text-zinc-600 mt-1">Tap the + button below to add in 2 taps</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = monthExpenses.map(item => {
+        const meta = CATEGORY_META[item.category] || CATEGORY_META.Other;
+        const formattedDate = item.date ? new Date(item.date + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '';
+        return `
+          <div class="bg-card border border-subtle rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl ${meta.color} flex items-center justify-center text-lg shrink-0">${meta.icon}</div>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-white truncate">${escapeHtml(item.note || item.category)}</p>
+                <p class="text-[11px] text-zinc-500">${escapeHtml(item.category)} • ${formattedDate}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="text-sm font-bold text-rose-400">-${formatINR(item.amount)}</span>
+              <button onclick="deleteExpense('${item.id}')" aria-label="Delete" class="w-7 h-7 rounded-lg bg-elevated text-zinc-500 hover:text-rose-400 flex items-center justify-center text-xs">✕</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ==================== WISHLIST VAULT ====================
+    function openWishlistModal() {
+      document.getElementById('wishName').value = '';
+      document.getElementById('wishPrice').value = '';
+      document.getElementById('wishUrl').value = '';
+      document.getElementById('wishCategory').value = 'Study';
+      selectPlatform('Amazon');
+      selectPriority('Next Month');
+      document.getElementById('wishlistModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('wishName').focus(), 100);
+    }
+
+    function selectPlatform(p) {
+      selectedPlatform = p;
+      document.querySelectorAll('.plat-pill').forEach(btn => {
+        btn.classList.toggle('pill-active', btn.textContent.trim() === p);
+      });
+    }
+
+    function selectPriority(p) {
+      selectedPriority = p;
+      document.querySelectorAll('.prio-pill').forEach(btn => {
+        btn.classList.toggle('pill-active', btn.textContent.includes(p));
+      });
+    }
+
+    function setWishlistFilter(f) {
+      wishlistFilter = f;
+      document.querySelectorAll('.wf-pill').forEach(btn => {
+        btn.classList.toggle('pill-active', btn.id === 'wf-' + f);
+      });
+      renderWishlist();
+    }
+
+    function saveWishlistItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('wishName').value.trim();
+      const price = parseFloat(document.getElementById('wishPrice').value) || 0;
+      const category = document.getElementById('wishCategory').value;
+      let url = document.getElementById('wishUrl').value.trim();
+      if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+      if (!name) return;
+
+      state.wishlist.unshift({
+        id: 'wish_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        price,
+        category,
+        platform: selectedPlatform,
+        url,
+        priority: selectedPriority,
+        createdAt: Date.now(),
+      });
+
+      closeModal('wishlistModal');
+      saveState();
+      showToast('Saved to Wishlist Vault ✓');
+    }
+
+    function markAsBought(id) {
+      const item = state.wishlist.find(w => w.id === id);
+      if (!item) return;
+
+      const finalPriceStr = prompt(`Mark "${item.name}" as bought?\nConfirm final price (₹):`, item.price);
+      if (finalPriceStr === null) return;
+      const finalPrice = parseFloat(finalPriceStr);
+      if (isNaN(finalPrice) || finalPrice <= 0) {
+        showToast('Enter a valid price');
+        return;
+      }
+
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const dateStr = `${yyyy}-${mm}-${dd}`;
+
+      state.expenses.unshift({
+        id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        amount: finalPrice,
+        category: item.category || 'Other',
+        note: `${item.name} (${item.platform})`,
+        date: dateStr,
+        monthKey: dateStr.slice(0, 7),
+      });
+
+      state.wishlist = state.wishlist.filter(w => w.id !== id);
+      selectedDate = new Date(yyyy, today.getMonth(), 1);
+      saveState();
+      showToast('Moved to Expenses ✓');
+    }
+
+    function deleteWishlistItem(id) {
+      if (!confirm('Remove from wishlist?')) return;
+      state.wishlist = state.wishlist.filter(w => w.id !== id);
+      saveState();
+      showToast('Removed from wishlist');
+    }
+
+    function renderWishlist() {
+      const totalCost = state.wishlist.reduce((s, i) => s + (Number(i.price) || 0), 0);
+      document.getElementById('wishlistTotalCost').textContent = formatINR(totalCost);
+      document.getElementById('wishlistCountBadge').textContent = `${state.wishlist.length} saved`;
+
+      const filtered = wishlistFilter === 'All'
+        ? state.wishlist
+        : state.wishlist.filter(i => i.priority === wishlistFilter);
+
+      const listEl = document.getElementById('wishlistList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-card/60 border border-dashed border-subtle rounded-3xl p-8 text-center">
+            <p class="text-sm font-semibold text-zinc-400">No postponed items here</p>
+            <p class="text-xs text-zinc-600 mt-1">Tap + to save a product, price & link for later</p>
+          </div>`;
+        return;
+      }
+
+      const prioColors = {
+        'Urgent': 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+        'Next Month': 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+        'Someday': 'bg-zinc-500/15 text-zinc-400 border-zinc-500/30',
+      };
+
+      listEl.innerHTML = filtered.map(item => `
+        <div class="bg-card border border-subtle rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${prioColors[item.priority] || prioColors.Someday}">${escapeHtml(item.priority)}</span>
+                <span class="px-2 py-0.5 rounded-md bg-elevated text-[10px] font-semibold text-zinc-300">${escapeHtml(item.platform)}</span>
+              </div>
+              <h3 class="text-sm font-bold text-white mt-1.5 leading-snug">${escapeHtml(item.name)}</h3>
+            </div>
+            <p class="text-base font-extrabold text-indigo-400 shrink-0">${formatINR(item.price)}</p>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-subtle/60">
+            <div class="flex items-center gap-2">
+              ${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-elevated border border-subtle text-xs font-semibold text-indigo-300 active:scale-95 transition">Open Link ↗</a>` : `<span class="text-[11px] text-zinc-600">No link saved</span>`}
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="markAsBought('${item.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/30 text-xs font-bold text-emerald-400 active:scale-95 transition">Bought ✓</button>
+              <button onclick="deleteWishlistItem('${item.id}')" aria-label="Delete" class="w-8 h-8 rounded-xl bg-elevated text-zinc-500 hover:text-rose-400 flex items-center justify-center text-xs">✕</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== MONTH-END SUMMARY ====================
+    function openSummaryModal() {
+      const mKey = getMonthKey(selectedDate);
+      const label = getMonthLabel(selectedDate);
+      const monthExpenses = state.expenses.filter(e => (e.monthKey || (e.date || '').slice(0, 7)) === mKey);
+      const allowance = Number(state.allowances[mKey]) || 0;
+      const spent = monthExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const left = allowance - spent;
+
+      document.getElementById('summaryMonthTitle').textContent = label;
+      document.getElementById('sumAllowance').textContent = formatINR(allowance);
+      document.getElementById('sumSpent').textContent = formatINR(spent);
+      document.getElementById('sumLeft').textContent = formatINR(left);
+
+      const totals = {};
+      monthExpenses.forEach(e => {
+        totals[e.category] = (totals[e.category] || 0) + (Number(e.amount) || 0);
+      });
+
+      const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+      const catEl = document.getElementById('summaryCategoryList');
+      if (entries.length === 0) {
+        catEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-4">No spending data for ${label}.</p>`;
+      } else {
+        catEl.innerHTML = entries.map(([cat, amt]) => {
+          const pct = spent > 0 ? Math.round((amt / spent) * 100) : 0;
+          const meta = CATEGORY_META[cat] || CATEGORY_META.Other;
+          return `
+            <div class="bg-elevated rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-white">${meta.icon} ${escapeHtml(cat)}</span>
+                <span class="font-bold text-zinc-200">${formatINR(amt)} <span class="text-zinc-500 font-normal">(${pct}%)</span></span>
+              </div>
+              <div class="w-full h-1.5 bg-amoled rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-500 rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      document.getElementById('summaryModal').classList.remove('hidden');
+    }
+
+    function copySummaryText() {
+      const mKey = getMonthKey(selectedDate);
+      const label = getMonthLabel(selectedDate);
+      const monthExpenses = state.expenses.filter(e => (e.monthKey || (e.date || '').slice(0, 7)) === mKey);
+      const allowance = Number(state.allowances[mKey]) || 0;
+      const spent = monthExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const totals = {};
+      monthExpenses.forEach(e => { totals[e.category] = (totals[e.category] || 0) + (Number(e.amount) || 0); });
+
+      let report = `PocketVault Summary (${label})\nAllowance: ${formatINR(allowance)}\nTotal Spent: ${formatINR(spent)}\nRemaining: ${formatINR(allowance - spent)}\n\nCategory Breakdown:\n`;
+      Object.entries(totals).sort((a,b) => b[1] - a[1]).forEach(([c, a]) => {
+        report += `- ${c}: ${formatINR(a)}\n`;
+      });
+
+      navigator.clipboard.writeText(report).then(() => showToast('Report copied ✓')).catch(() => showToast('Copy failed'));
+    }
+
+    // ==================== BACKUP & EXPORT ====================
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const dateTag = new Date().toISOString().slice(0, 10);
+      downloadFile(`pocketvault-backup-${dateTag}.json`, JSON.stringify(state, null, 2), 'application/json');
+      showToast('JSON backup downloaded ✓');
+    }
+
+    function exportCSV() {
+      const rows = [['Date', 'Category', 'Amount (INR)', 'Note']];
+      state.expenses.forEach(e => {
+        rows.push([
+          e.date || '',
+          e.category || '',
+          e.amount || 0,
+          `"${String(e.note || '').replace(/"/g, '""')}"`
+        ]);
+      });
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const dateTag = new Date().toISOString().slice(0, 10);
+      downloadFile(`pocketvault-expenses-${dateTag}.csv`, csv, 'text/csv');
+      showToast('CSV exported ✓');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.expenses) && !Array.isArray(parsed.wishlist)) {
+            throw new Error('Invalid format');
+          }
+          state.expenses = Array.isArray(parsed.expenses) ? parsed.expenses : [];
+          state.wishlist = Array.isArray(parsed.wishlist) ? parsed.wishlist : [];
+          state.allowances = parsed.allowances || {};
+          saveState();
+          showToast('Backup restored ✓');
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function clearAllData() {
+      if (!confirm('Are you sure? This will delete all expenses and wishlist items on this device.')) return;
+      state = { expenses: [], wishlist: [], allowances: {}, updatedAt: Date.now() };
+      saveState();
+      showToast('All local data cleared');
+    }
+
+    function copyRules() {
+      const text = document.getElementById('firestoreRulesCode').textContent;
+      navigator.clipboard.writeText(text).then(() => showToast('Rules copied ✓')).catch(() => showToast('Copy failed'));
+    }
+
+    // ==================== OPTIONAL FIREBASE SYNC ====================
+    async function initFirebaseFromSaved() {
+      const saved = localStorage.getItem(FB_CONFIG_KEY);
+      if (!saved) return;
+      document.getElementById('fbConfigInput').value = saved;
+      try {
+        const cfg = JSON.parse(saved);
+        await connectFirebase(cfg);
+      } catch (e) {
+        console.warn('Firebase init skipped:', e);
+      }
+    }
+
+    async function saveAndConnectFirebase() {
+      const raw = document.getElementById('fbConfigInput').value.trim();
+      if (!raw) {
+        localStorage.removeItem(FB_CONFIG_KEY);
+        showToast('Firebase config cleared');
+        return;
+      }
+      try {
+        const cfg = JSON.parse(raw);
+        if (!cfg.apiKey || !cfg.projectId) throw new Error('Missing apiKey or projectId');
+        localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg));
+        await connectFirebase(cfg);
+        showToast('Firebase connected! Now tap Google Sign-In');
+      } catch (err) {
+        showToast('Invalid JSON config');
+      }
+    }
+
+    async function connectFirebase(cfg) {
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'),
+      ]);
+      fbModule = { ...appMod, ...authMod, ...fsMod };
+      const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
+      fbAuth = authMod.getAuth(app);
+      try {
+        fbDb = fsMod.initializeFirestore(app, { localCache: fsMod.persistentLocalCache() });
+      } catch {
+        fbDb = fsMod.getFirestore(app);
+      }
+
+      authMod.onAuthStateChanged(fbAuth, (user) => {
+        fbUser = user;
+        updateSyncUI();
+        if (user) {
+          startFirestoreListener(user.uid);
+        } else if (fbUnsubscribe) {
+          fbUnsubscribe();
+          fbUnsubscribe = null;
+        }
+      });
+    }
+
+    async function firebaseSignInGoogle() {
+      if (!fbAuth || !fbModule) {
+        showToast('Paste & Save firebaseConfig first');
+        return;
+      }
+      try {
+        const provider = new fbModule.GoogleAuthProvider();
+        await fbModule.signInWithPopup(fbAuth, provider);
+        showToast('Signed in ✓');
+      } catch (err) {
+        showToast('Sign-in failed: ' + (err.code || 'check authorized domains'));
+      }
+    }
+
+    async function firebaseSignOutUser() {
+      if (fbAuth && fbModule) {
+        await fbModule.signOut(fbAuth);
+        showToast('Signed out');
+      }
+    }
+
+    function startFirestoreListener(uid) {
+      if (fbUnsubscribe) fbUnsubscribe();
+      const docRef = fbModule.doc(fbDb, 'users', uid, 'data', 'vault');
+      fbUnsubscribe = fbModule.onSnapshot(docRef, (snap) => {
+        if (snap.exists()) {
+          const cloud = snap.data();
+          if ((cloud.updatedAt || 0) > (state.updatedAt || 0)) {
+            state = {
+              expenses: Array.isArray(cloud.expenses) ? cloud.expenses : [],
+              wishlist: Array.isArray(cloud.wishlist) ? cloud.wishlist : [],
+              allowances: cloud.allowances || {},
+              updatedAt: cloud.updatedAt || Date.now(),
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+          }
+        } else {
+          pushStateToFirestore();
+        }
+      });
+    }
+
+    async function pushStateToFirestore() {
+      if (!fbUser || !fbDb || !fbModule) return;
+      try {
+        const docRef = fbModule.doc(fbDb, 'users', fbUser.uid, 'data', 'vault');
+        await fbModule.setDoc(docRef, state, { merge: true });
+      } catch (e) {
+        console.error('Cloud sync push error:', e);
+      }
+    }
+
+    function updateSyncUI() {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncStatusText');
+      const badge = document.getElementById('fbBadge');
+      const userBox = document.getElementById('fbUserBox');
+      if (fbUser) {
+        dot.className = 'w-2 h-2 rounded-full bg-indigo-400';
+        txt.textContent = 'Cloud Synced';
+        badge.textContent = 'Active';
+        badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/15 text-[11px] font-semibold text-emerald-400';
+        document.getElementById('fbUserEmail').textContent = fbUser.email || 'Signed In';
+        userBox.classList.remove('hidden');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        txt.textContent = 'Offline Ready';
+        badge.textContent = localStorage.getItem(FB_CONFIG_KEY) ? 'Ready' : 'Off';
+        badge.className = 'px-2.5 py-1 rounded-full bg-elevated text-[11px] font-semibold text-zinc-400';
+        userBox.classList.add('hidden');
+      }
+    }
+
+    // ==================== PWA MANIFEST ====================
+    function attachDynamicManifest() {
+      const manifest = {
+        name: 'PocketVault — Expense & Wishlist',
+        short_name: 'PocketVault',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#000000',
+        theme_color: '#000000',
+        icons: [{
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23121216'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='sans-serif' font-weight='bold' font-size='100' fill='%2322c55e'%3E%E2%82%B9%3C/text%3E%3C/svg%3E",
+          sizes: '192x192',
+          type: 'image/svg+xml'
+        }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    }
+
+    function renderAll() {
+      renderExpenses();
+      renderWishlist();
+    }
+
+    // ==================== BOOTSTRAP ====================
+    loadState();
+    attachDynamicManifest();
+    renderAll();
+    initFirebaseFromSaved();
+  </script>
+</body>
+</html>
