@@ -1,343 +1,601 @@
-```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>PocketVault — Expense & Wishlist</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PocketVault — Expense &amp; Wishlist</title>
 
-  <!-- Mobile PWA Meta Tags -->
+  <!-- PWA & Mobile Meta Tags -->
+  <meta name="description" content="Ultra-fast, offline-first student pocket money expense tracker and postponed wishlist vault synced with Firebase." />
   <meta name="theme-color" content="#000000" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="PocketVault" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="description" content="Ultra-fast student pocket-money expense tracker and postponed wishlist vault." />
 
-  <!-- Inline SVG Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23121216'/%3E%3Crect x='6' y='6' width='88' height='88' rx='20' fill='none' stroke='%236366f1' stroke-width='4'/%3E%3Ctext x='50' y='68' font-family='sans-serif' font-size='54' font-weight='bold' fill='%2310b981' text-anchor='middle'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
+  <!-- Relative PWA Manifest & Icons (works on root and GitHub Pages subpaths) -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
 
-  <!-- Google Font: Inter -->
+  <!-- Zero-build AMOLED Stylesheet (instant offline paint) -->
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- Optional Inter Font (gracefully falls back to system font when offline) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            amoled: '#000000',
-            card: '#121216',
-            elevated: '#1e1e24',
-            subtle: '#26262e',
-          }
-        }
-      }
-    };
-  </script>
-
-  <style>
-    /* Base AMOLED Styling & Smooth Mobile UX */
-    html, body {
-      background-color: #000000;
-      color: #f4f4f5;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
-    }
-
-    /* Hide scrollbars cleanly on horizontal pill lists */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Safe area padding for modern mobile screens */
-    .pb-safe {
-      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
-    }
-
-    /* Modal slide-up animation */
-    @keyframes slideUp {
-      from { transform: translateY(24px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .animate-slide-up {
-      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* Toast fade animation */
-    @keyframes toastIn {
-      from { transform: translate(-50%, 16px); opacity: 0; }
-      to { transform: translate(-50%, 0); opacity: 1; }
-    }
-    .animate-toast {
-      animation: toastIn 0.2s ease-out forwards;
-    }
-
-    /* Custom date input dark icon fix */
-    input[type="date"]::-webkit-calendar-picker-indicator {
-      filter: invert(1);
-      opacity: 0.7;
-    }
-  </style>
 </head>
-<body class="bg-amoled text-zinc-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+<body>
 
-  <!-- Main Mobile-First App Container -->
-  <div class="max-w-md mx-auto min-h-screen flex flex-col relative pb-28">
-
-    <!-- Top App Header -->
-    <header class="sticky top-0 z-30 bg-amoled/90 backdrop-blur-md border-b border-subtle px-4 py-3.5 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-elevated border border-indigo-500/40 flex items-center justify-center text-emerald-400 font-extrabold text-lg shadow-sm">
-          ₹
-        </div>
+  <!-- ====================================================================
+       AUTH / LOGIN SCREEN
+       Shown when Firebase is configured and user is signed out,
+       or initially when firebaseConfig is still a placeholder.
+       ==================================================================== -->
+  <section id="authScreen" class="auth-screen" aria-label="Sign in to PocketVault">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark" aria-hidden="true">₹</div>
         <div>
-          <h1 class="text-base font-bold tracking-tight text-white leading-none">PocketVault</h1>
-          <p id="syncBadgeText" class="text-[11px] text-zinc-400 mt-0.5 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
-            Offline Ready
+          <h1>PocketVault</h1>
+          <p>Student expenses &amp; postponed wishlist</p>
+        </div>
+      </div>
+
+      <!-- Shown only when firebase-config.js still contains placeholders -->
+      <div id="authSetupCallout" class="setup-callout hidden">
+        <strong>Firebase not connected yet.</strong> Paste your project config into <code>firebase-config.js</code> (or in <strong>Settings</strong>) to enable Google &amp; Email cloud sync — or jump in locally right now.
+      </div>
+
+      <!-- Auth Form (active when Firebase config is valid) -->
+      <div id="authFormWrap" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <button id="googleAuthBtn" type="button" class="btn btn-google btn-full">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          Continue with Google
+        </button>
+
+        <div class="auth-divider">or with email</div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button id="authTabSignIn" type="button" class="auth-tab active" role="tab" aria-selected="true">Sign In</button>
+          <button id="authTabSignUp" type="button" class="auth-tab" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <form id="emailAuthForm" style="display:flex;flex-direction:column;gap:11px;">
+          <div class="field">
+            <label class="field-label" for="authEmail">Email</label>
+            <input id="authEmail" class="input" type="email" autocomplete="email" placeholder="you@college.edu" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="authPassword">Password</label>
+            <input id="authPassword" class="input" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required />
+          </div>
+          <div class="auth-link-row">
+            <button id="forgotPasswordBtn" type="button" class="text-link">Forgot password?</button>
+          </div>
+          <div id="authErrorBox" class="auth-error hidden" role="alert"></div>
+          <button id="emailAuthSubmitBtn" type="submit" class="btn btn-primary btn-full">Sign In</button>
+        </form>
+      </div>
+
+      <!-- Instant Local / Demo Mode Entry -->
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button id="enterLocalModeBtn" type="button" class="btn btn-primary btn-full">
+          Open PocketVault (Local Mode)
+        </button>
+        <button id="loadDemoDataBtn" type="button" class="btn btn-secondary btn-full">
+          Preview with Sample Student Data
+        </button>
+      </div>
+
+      <p class="auth-footer-note">Offline-ready • Scoped strictly to your UID in Firestore</p>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       MAIN MOBILE-FIRST APP SHELL
+       ==================================================================== -->
+  <div id="appShell" class="app-shell hidden">
+
+    <!-- Sticky App Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-mark brand-mark-sm" aria-hidden="true">₹</div>
+        <div style="min-width:0;">
+          <h1 class="header-title">PocketVault</h1>
+          <p class="sync-status" id="syncStatusWrap" aria-live="polite">
+            <span id="syncDot" class="sync-dot local"></span>
+            <span id="syncLabel">Local Mode</span>
           </p>
         </div>
       </div>
 
-      <!-- Contextual Right Header Button -->
-      <button id="headerSummaryBtn" onclick="openSummaryModal()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-elevated border border-subtle text-indigo-300 hover:bg-subtle active:scale-95 transition flex items-center gap-1.5">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
-        Summary
-      </button>
+      <div class="header-actions">
+        <button id="installAppHeaderBtn" type="button" class="btn btn-secondary btn-sm hidden" aria-label="Install app">
+          Install
+        </button>
+        <button id="openSummaryBtn" type="button" class="btn btn-secondary btn-sm">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+          </svg>
+          Summary
+        </button>
+      </div>
     </header>
 
-    <!-- ========================================== -->
-    <!-- TAB 1: EXPENSES (MONTHLY TRACKER)          -->
-    <!-- ========================================== -->
-    <main id="tab-expenses" class="flex-1 px-4 pt-4 space-y-4">
+    <!-- Optional subtle banner when running in Local-Only mode without Firebase -->
+    <div id="localModeBanner" class="mode-banner hidden">
+      <span id="localModeBannerText">Saved locally on this device.</span>
+      <button id="bannerConnectBtn" type="button" class="text-link" style="white-space:nowrap;">Connect Cloud</button>
+    </div>
+
+    <!-- ================================================================
+         TAB 1: EXPENSES (MONTHLY TRACKER)
+         ================================================================ -->
+    <main id="tabExpenses" class="tab-panel" aria-label="Expenses">
 
       <!-- Month Selector -->
-      <div class="flex items-center justify-between bg-card border border-subtle rounded-2xl px-2 py-1.5">
-        <button onclick="changeMonth(-1)" aria-label="Previous Month" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-elevated active:scale-95 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      <div class="month-bar">
+        <button id="prevMonthBtn" type="button" class="icon-btn" aria-label="Previous month">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
-        <div class="text-center">
-          <span id="currentMonthLabel" class="text-sm font-bold text-white tracking-wide">Dec 2026</span>
+        <div class="month-center">
+          <span id="currentMonthLabel" class="month-label">Dec 2026</span>
+          <span id="currentMonthBadge" class="month-sub">Active month</span>
         </div>
-        <button onclick="changeMonth(1)" aria-label="Next Month" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-elevated active:scale-95 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        <button id="nextMonthBtn" type="button" class="icon-btn" aria-label="Next month">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </button>
       </div>
 
-      <!-- Top Budget Card -->
-      <section class="bg-card border border-subtle rounded-3xl p-5 shadow-lg relative overflow-hidden">
-        <div class="flex items-start justify-between mb-4">
-          <div>
-            <p class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Remaining Balance</p>
-            <h2 id="remainingBalanceEl" class="text-3xl font-extrabold text-emerald-400 tracking-tight mt-1">₹0</h2>
+      <!-- Monthly Budget Card -->
+      <section class="budget-card" aria-label="Monthly budget overview">
+        <div class="budget-top">
+          <div style="min-width:0;">
+            <p class="budget-eyebrow">Remaining Balance</p>
+            <p id="remainingBalanceEl" class="balance-value tabular">₹0</p>
+            <p id="dailySafeHint" class="daily-hint tabular">Tap Allowance to set your monthly pocket money</p>
           </div>
-          <button onclick="openAllowanceModal()" class="text-right group bg-elevated/80 hover:bg-elevated border border-subtle rounded-2xl px-3 py-2 active:scale-95 transition">
-            <p class="text-[11px] text-zinc-400 flex items-center justify-end gap-1">
+          <button id="editAllowanceBtn" type="button" class="allowance-btn" aria-label="Edit or top up monthly allowance">
+            <span class="allowance-label">
               Allowance
-              <svg class="w-3 h-3 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-            </p>
-            <p id="monthlyAllowanceEl" class="text-sm font-bold text-white mt-0.5">₹0</p>
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            </span>
+            <span id="monthlyAllowanceEl" class="allowance-amount tabular">₹0</span>
           </button>
         </div>
 
-        <!-- Progress Bar -->
-        <div class="w-full h-2.5 bg-elevated rounded-full overflow-hidden border border-subtle/60">
-          <div id="budgetProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budgetProgressTrack">
+          <div id="budgetProgressBar" class="progress-fill"></div>
         </div>
 
-        <div class="flex items-center justify-between mt-3 text-xs">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-            <span class="text-zinc-400">Spent:</span>
-            <span id="totalSpentEl" class="font-bold text-rose-400">₹0</span>
+        <div class="budget-stats">
+          <div class="budget-stat">
+            <span class="budget-stat-label">Received</span>
+            <span id="statAllowanceEl" class="budget-stat-val tabular">₹0</span>
           </div>
-          <span id="budgetPercentEl" class="text-zinc-400 font-medium">0% used</span>
+          <div class="budget-stat">
+            <span class="budget-stat-label">Spent</span>
+            <span id="totalSpentEl" class="budget-stat-val spent tabular">₹0</span>
+          </div>
+          <div class="budget-stat">
+            <span class="budget-stat-label">Used</span>
+            <span id="budgetPercentEl" class="budget-stat-val tabular">0%</span>
+          </div>
         </div>
       </section>
 
-      <!-- Expenses List Header -->
-      <div class="flex items-center justify-between pt-1">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Transactions</h3>
-        <span id="expenseCountEl" class="text-xs text-zinc-500 font-medium">0 items</span>
+      <!-- 2-Tap Quick-Add Bar -->
+      <div class="quick-strip">
+        <button id="quickBarAddBtn" type="button" class="quick-strip-prompt">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--accent-emerald-bright);flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Quick log an expense…</span>
+        </button>
+        <button id="quickTopUpBtn" type="button" class="btn btn-secondary btn-sm">+₹ Allowance</button>
       </div>
 
-      <!-- Chronological Expenses List -->
-      <div id="expenseListContainer" class="space-y-2.5">
-        <!-- Populated dynamically via JS -->
+      <!-- Category Filter Pills -->
+      <div id="expenseCategoryFilter" class="quick-preset-row no-scrollbar" role="tablist" aria-label="Filter expenses by category"></div>
+
+      <!-- Transactions Header -->
+      <div class="section-header">
+        <h2 class="section-title">Transactions</h2>
+        <span id="expenseCountEl" class="section-meta tabular">0 entries</span>
       </div>
+
+      <!-- Transactions List -->
+      <div id="expenseListContainer" class="list-stack"></div>
     </main>
 
-    <!-- ========================================== -->
-    <!-- TAB 2: POSTPONED WISHLIST VAULT            -->
-    <!-- ========================================== -->
-    <main id="tab-wishlist" class="hidden flex-1 px-4 pt-4 space-y-4">
+    <!-- ================================================================
+         TAB 2: SMART WISHLIST & POSTPONED ITEMS VAULT
+         ================================================================ -->
+    <main id="tabWishlist" class="tab-panel hidden" aria-label="Postponed Wishlist">
 
-      <!-- Wishlist Summary Card -->
-      <section class="bg-card border border-subtle rounded-3xl p-5 flex items-center justify-between">
+      <section class="wishlist-summary">
         <div>
-          <p class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Postponed Total</p>
-          <h2 id="wishlistTotalEl" class="text-2xl font-extrabold text-indigo-400 tracking-tight mt-1">₹0</h2>
+          <p class="budget-eyebrow">Postponed Total</p>
+          <p id="wishlistTotalEl" class="wishlist-total tabular">₹0</p>
         </div>
-        <div class="text-right">
-          <span id="wishlistCountBadge" class="inline-flex items-center px-3 py-1.5 rounded-xl bg-elevated border border-subtle text-xs font-semibold text-zinc-200">
-            0 Saved
-          </span>
+        <div class="wishlist-counts">
+          <span id="wishlistCountBadge" class="badge tabular">0 saved</span>
+          <span id="wishlistUrgentBadge" class="badge badge-urgent tabular hidden">0 urgent</span>
         </div>
       </section>
 
       <!-- Priority Filter Pills -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" id="wishlistFilterBar">
-        <button onclick="setWishlistFilter('All')" data-filter="All" class="wishlist-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap bg-indigo-600 text-white">All</button>
-        <button onclick="setWishlistFilter('Urgent')" data-filter="Urgent" class="wishlist-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap bg-card border border-subtle text-zinc-400">Urgent</button>
-        <button onclick="setWishlistFilter('Next Month')" data-filter="Next Month" class="wishlist-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap bg-card border border-subtle text-zinc-400">Next Month</button>
-        <button onclick="setWishlistFilter('Someday')" data-filter="Someday" class="wishlist-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap bg-card border border-subtle text-zinc-400">Someday</button>
+      <div id="wishlistPriorityFilter" class="quick-preset-row no-scrollbar" role="tablist" aria-label="Filter wishlist by priority">
+        <button type="button" class="pill active-sky" data-priority="All">All</button>
+        <button type="button" class="pill" data-priority="Urgent">Urgent</button>
+        <button type="button" class="pill" data-priority="Next Month">Next Month</button>
+        <button type="button" class="pill" data-priority="Someday">Someday</button>
       </div>
 
-      <!-- Wishlist Cards Container -->
-      <div id="wishlistContainer" class="space-y-3">
-        <!-- Populated dynamically via JS -->
+      <!-- Quick-add wishlist bar -->
+      <button id="quickAddWishBtn" type="button" class="quick-strip-prompt" style="width:100%;padding:12px 14px;border-radius:var(--radius-lg);background:var(--bg-surface);">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--accent-sky);flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span>Save a product &amp; link for next month…</span>
+      </button>
+
+      <!-- Active Wishlist Items -->
+      <div id="wishlistContainer" class="list-stack"></div>
+
+      <!-- Collapsible Bought Archive -->
+      <div id="boughtArchiveWrap" class="hidden" style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+        <button id="toggleBoughtArchiveBtn" type="button" class="bought-toggle" aria-expanded="false">
+          <span id="boughtArchiveLabel">Bought Archive (0)</span>
+          <svg id="boughtChevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" style="transition:transform 0.2s;"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="boughtArchiveList" class="list-stack hidden"></div>
       </div>
     </main>
 
-    <!-- ========================================== -->
-    <!-- TAB 3: SETTINGS, BACKUP & FIREBASE SYNC    -->
-    <!-- ========================================== -->
-    <main id="tab-settings" class="hidden flex-1 px-4 pt-4 space-y-4">
+    <!-- ================================================================
+         TAB 3: SETTINGS, BACKUP, FIREBASE & PWA
+         ================================================================ -->
+    <main id="tabSettings" class="tab-panel hidden" aria-label="Settings">
 
-      <!-- Local Data Backup Card -->
-      <section class="bg-card border border-subtle rounded-3xl p-5 space-y-3.5">
-        <div>
-          <h2 class="text-sm font-bold text-white flex items-center gap-2">
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            Data Backup & Export
-          </h2>
-          <p class="text-xs text-zinc-400 mt-1">Your data is stored safely on your device. Export a backup anytime.</p>
+      <!-- Account & Cloud Sync Status -->
+      <section class="settings-card">
+        <h2>
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--accent-emerald-bright);"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+          Account &amp; Sync
+        </h2>
+
+        <div id="settingsAccountBox" class="account-box">
+          <div class="account-info">
+            <p id="settingsAuthStatus" class="account-status">Local-Only Mode</p>
+            <p id="settingsAuthEmail" class="account-email">Not signed in to Firebase</p>
+          </div>
+          <button id="settingsAuthActionBtn" type="button" class="btn btn-secondary btn-sm">Sign In</button>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="exportJSON()" class="py-2.5 px-3 rounded-2xl bg-elevated border border-subtle hover:border-indigo-500/50 text-xs font-semibold text-white active:scale-95 transition flex items-center justify-center gap-1.5">
-            <span>Export JSON</span>
-          </button>
-          <button onclick="exportCSV()" class="py-2.5 px-3 rounded-2xl bg-elevated border border-subtle hover:border-emerald-500/50 text-xs font-semibold text-emerald-300 active:scale-95 transition flex items-center justify-center gap-1.5">
-            <span>Export CSV</span>
-          </button>
-        </div>
+        <button id="migrateLocalBtn" type="button" class="btn btn-primary btn-full hidden">
+          Upload Local Entries to Cloud
+        </button>
 
-        <label class="w-full py-2.5 px-3 rounded-2xl bg-indigo-600/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer hover:bg-indigo-600/25 active:scale-95 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-          <span>Import JSON Backup</span>
-          <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importJSON(event)" />
+        <div class="field">
+          <label class="field-label" for="defaultAllowanceInput">Default Monthly Allowance (₹)</label>
+          <div style="display:flex;gap:8px;">
+            <input id="defaultAllowanceInput" class="input tabular" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 4000" />
+            <button id="saveDefaultAllowanceBtn" type="button" class="btn btn-secondary">Save</button>
+          </div>
+          <span class="field-hint">Auto-applied whenever you open or start a new month.</span>
+        </div>
+      </section>
+
+      <!-- Backup & Export -->
+      <section class="settings-card">
+        <h2>
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--accent-sky);"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Backup &amp; Export
+        </h2>
+        <p class="settings-desc">Download an offline backup of all expenses, wishlist links, and settings anytime.</p>
+        <div class="btn-grid-2">
+          <button id="exportJsonBtn" type="button" class="btn btn-secondary btn-full">Export JSON</button>
+          <button id="exportCsvBtn" type="button" class="btn btn-secondary btn-full">Export CSV</button>
+        </div>
+        <label class="btn btn-secondary btn-full" for="importJsonInput" style="cursor:pointer;">
+          Import JSON Backup
+          <input id="importJsonInput" type="file" accept=".json,application/json" class="sr-only" />
         </label>
       </section>
 
-      <!-- Optional Firebase Cloud Sync Card -->
-      <section class="bg-card border border-subtle rounded-3xl p-5 space-y-3.5">
-        <div class="flex items-start justify-between">
-          <div>
-            <h2 class="text-sm font-bold text-white flex items-center gap-2">
-              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
-              Firebase Cloud Sync (Optional)
-            </h2>
-            <p class="text-xs text-zinc-400 mt-1">Sync expenses & wishlist across phones in real-time.</p>
-          </div>
+      <!-- Install PWA Card -->
+      <section class="settings-card">
+        <h2>
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--accent-amber);"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          Install on Android
+        </h2>
+        <p id="installHintText" class="settings-desc">Open this page in Chrome on Android, tap the menu (⋮), and choose <strong>Add to Home screen</strong> or <strong>Install app</strong>.</p>
+        <button id="installAppSettingsBtn" type="button" class="btn btn-primary btn-full hidden">Install PocketVault App</button>
+      </section>
+
+      <!-- Firebase Config Override -->
+      <section class="settings-card" id="firebaseSetupSection">
+        <h2>
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--accent-amber);"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+          Firebase Config
+        </h2>
+        <p id="firebaseConfigSourceText" class="settings-desc">Edit <code>firebase-config.js</code> or paste your Firebase web app JSON below to connect directly in this browser.</p>
+        <div class="field">
+          <label class="field-label" for="firebaseConfigTextarea">firebaseConfig JSON</label>
+          <textarea id="firebaseConfigTextarea" class="textarea" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+        </div>
+        <div class="btn-grid-2">
+          <button id="saveFirebaseConfigBtn" type="button" class="btn btn-primary btn-full">Save &amp; Reload</button>
+          <button id="clearFirebaseConfigBtn" type="button" class="btn btn-secondary btn-full">Clear Saved</button>
         </div>
 
-        <!-- Auth Status Box (Shown when connected) -->
-        <div id="firebaseUserBox" class="hidden bg-elevated border border-emerald-500/30 rounded-2xl p-3 flex items-center justify-between">
-          <div class="min-w-0 pr-2">
-            <p class="text-xs font-bold text-emerald-400">Synced with Cloud</p>
-            <p id="firebaseUserEmail" class="text-[11px] text-zinc-300 truncate"></p>
-          </div>
-          <button onclick="firebaseSignOut()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs font-semibold active:scale-95 transition">
-            Sign Out
-          </button>
-        </div>
+        <div class="divider"></div>
 
-        <!-- Config Input -->
-        <div class="space-y-2">
-          <label for="firebaseConfigInput" class="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Paste firebaseConfig JSON</label>
-          <textarea id="firebaseConfigInput" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full rounded-2xl bg-amoled border border-subtle p-3 text-xs font-mono text-zinc-200 focus:outline-none focus:border-indigo-500 transition"></textarea>
-          <div class="flex gap-2">
-            <button onclick="saveFirebaseConfig()" class="flex-1 py-2.5 rounded-2xl bg-elevated border border-subtle text-xs font-semibold text-white hover:bg-subtle active:scale-95 transition">
-              Save Config
-            </button>
-            <button id="googleSignInBtn" onclick="firebaseGoogleSignIn()" class="flex-1 py-2.5 rounded-2xl bg-indigo-600 text-xs font-semibold text-white hover:bg-indigo-500 active:scale-95 transition">
-              Sign in with Google
-            </button>
-          </div>
+        <div class="field-label-row">
+          <span class="field-label">Firestore Security Rules</span>
+          <button id="copyRulesBtn" type="button" class="text-link">Copy rules</button>
         </div>
+        <pre id="firestoreRulesDisplay" class="code-block"></pre>
+      </section>
 
-        <!-- Copyable Firestore Security Rules -->
-        <div class="pt-2 border-t border-subtle space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Firestore Security Rules</span>
-            <button onclick="copySecurityRules()" class="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 active:scale-95 transition">
-              Copy Rules
-            </button>
-          </div>
-          <pre id="firestoreRulesCode" class="bg-amoled border border-subtle rounded-2xl p-3 text-[11px] font-mono text-zinc-400 overflow-x-auto leading-relaxed">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{uid}/data/{docId} {
-      allow read, write: if request.auth != null
-                         && request.auth.uid == uid;
-    }
-  }
-}</pre>
+      <!-- Danger Zone (Local reset) -->
+      <section class="settings-card">
+        <h2>Local Controls</h2>
+        <div class="btn-grid-2">
+          <button id="openResetMonthFromSettingsBtn" type="button" class="btn btn-secondary btn-full">Month Summary</button>
+          <button id="clearLocalDataBtn" type="button" class="btn btn-danger btn-full">Clear Local Data</button>
         </div>
       </section>
 
-      <!-- App Info Footer -->
-      <p class="text-center text-[11px] text-zinc-600 pb-4">
-        PocketVault PWA • 100% Offline-First • Built for Students
-      </p>
+      <p class="footer-note">PocketVault PWA • AMOLED Dark • Offline-First</p>
     </main>
 
-    <!-- ========================================== -->
-    <!-- FLOATING ACTION BUTTON (+)                 -->
-    <!-- ========================================== -->
-    <button id="fabButton" onclick="handleFabClick()" aria-label="Quick Add" class="fixed bottom-24 right-5 z-40 w-14 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 flex items-center justify-center active:scale-90 transition">
-      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+    <!-- Floating Action Button (+) -->
+    <button id="fabBtn" type="button" class="fab" aria-label="Quick add">
+      <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
     </button>
 
-    <!-- ========================================== -->
-    <!-- FIXED BOTTOM NAVIGATION BAR (3 TABS)       -->
-    <!-- ========================================== -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-subtle pb-safe">
-      <div class="max-w-md mx-auto grid grid-cols-3 h-16">
-        <button onclick="switchTab('expenses')" id="nav-expenses" class="flex flex-col items-center justify-center gap-1 text-indigo-400 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span class="text-[11px] font-semibold">Expenses</span>
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <div class="bottom-nav-inner">
+        <button id="navExpenses" type="button" class="nav-btn active" data-tab="expenses" aria-current="page">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Expenses</span>
         </button>
-
-        <button onclick="switchTab('wishlist')" id="nav-wishlist" class="flex flex-col items-center justify-center gap-1 text-zinc-500 hover:text-zinc-300 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-          <span class="text-[11px] font-semibold">Wishlist</span>
+        <button id="navWishlist" type="button" class="nav-btn" data-tab="wishlist">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+          <span>Wishlist</span>
         </button>
-
-        <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center gap-1 text-zinc-500 hover:text-zinc-300 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          <span class="text-[11px] font-semibold">Settings</span>
+        <button id="navSettings" type="button" class="nav-btn" data-tab="settings">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Settings</span>
         </button>
       </div>
     </nav>
   </div>
 
-  <!-- ========================================== -->
-  <!-- MODAL 1: QUICK-ADD EXPENSE                 -->
-  <!-- ========================================== -->
-  <div id="expenseModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
-    <div class="w-full max-w-md bg-card border border-subtle
+  <!-- ====================================================================
+       MODAL 1: QUICK-ADD / EDIT EXPENSE
+       ==================================================================== -->
+  <div id="expenseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
+    <form id="expenseForm" class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="expenseModalTitle" class="modal-title">Add Expense</h2>
+        <button type="button" class="icon-btn" data-close="expenseModal" aria-label="Close">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <input type="hidden" id="expenseEditId" />
+
+      <div class="field">
+        <label class="field-label" for="expenseAmountInput">Amount (₹)</label>
+        <div class="amount-input-wrap">
+          <span class="currency-prefix">₹</span>
+          <input id="expenseAmountInput" class="amount-input tabular" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0" required />
+        </div>
+        <div class="quick-preset-row no-scrollbar" id="amountPresetRow">
+          <button type="button" class="pill" data-preset="20">₹20</button>
+          <button type="button" class="pill" data-preset="50">₹50</button>
+          <button type="button" class="pill" data-preset="100">₹100</button>
+          <button type="button" class="pill" data-preset="200">₹200</button>
+          <button type="button" class="pill" data-preset="500">₹500</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Category</span>
+        <div id="expenseCategoryPills" class="pill-grid"></div>
+      </div>
+
+      <div class="field">
+        <div class="field-label-row">
+          <label class="field-label" for="expenseNoteInput">Optional note</label>
+          <span id="noteWordCounter" class="field-hint tabular">0/3 words</span>
+        </div>
+        <input id="expenseNoteInput" class="input" type="text" maxlength="48" placeholder="e.g. Xerox notes" />
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="expenseDateInput">Date</label>
+        <input id="expenseDateInput" class="input tabular" type="date" required />
+      </div>
+
+      <div class="modal-footer">
+        <button id="deleteExpenseBtn" type="button" class="btn btn-danger hidden">Delete</button>
+        <button id="saveExpenseBtn" type="submit" class="btn btn-primary">Save Expense</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 2: ADD / EDIT WISHLIST ITEM
+       ==================================================================== -->
+  <div id="wishlistModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wishlistModalTitle">
+    <form id="wishlistForm" class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="wishlistModalTitle" class="modal-title">Save to Wishlist</h2>
+        <button type="button" class="icon-btn" data-close="wishlistModal" aria-label="Close">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <input type="hidden" id="wishlistEditId" />
+
+      <div class="field">
+        <label class="field-label" for="wishNameInput">Product Name</label>
+        <input id="wishNameInput" class="input" type="text" maxlength="80" placeholder="e.g. Casio fx-991CW Calculator" required />
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="wishPriceInput">Estimated Price (₹)</label>
+        <div class="amount-input-wrap" style="padding:2px 14px;">
+          <span class="currency-prefix" style="font-size:20px;">₹</span>
+          <input id="wishPriceInput" class="amount-input tabular" style="font-size:24px;" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Platform</span>
+        <div id="wishPlatformPills" class="pill-grid"></div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Priority</span>
+        <div id="wishPriorityPills" class="pill-grid"></div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Category when bought</span>
+        <div id="wishCategoryPills" class="pill-row"></div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="wishUrlInput">Product Link (optional)</label>
+        <input id="wishUrlInput" class="input" type="url" inputmode="url" placeholder="https://www.amazon.in/dp/..." />
+      </div>
+
+      <div class="modal-footer">
+        <button id="deleteWishBtn" type="button" class="btn btn-danger hidden">Delete</button>
+        <button id="saveWishBtn" type="submit" class="btn btn-sky">Save Item</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 3: SET / TOP-UP ALLOWANCE
+       ==================================================================== -->
+  <div id="allowanceModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="allowanceModalTitle">
+    <form id="allowanceForm" class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="allowanceModalTitle" class="modal-title">Monthly Allowance</h2>
+        <button type="button" class="icon-btn" data-close="allowanceModal" aria-label="Close">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="allowanceModeSet" type="button" class="auth-tab active">Set Total</button>
+        <button id="allowanceModeTopUp" type="button" class="auth-tab">Add Top-up</button>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="allowanceAmountInput" id="allowanceInputLabel">Allowance for this month (₹)</label>
+        <div class="amount-input-wrap">
+          <span class="currency-prefix">₹</span>
+          <input id="allowanceAmountInput" class="amount-input tabular" type="number" inputmode="decimal" min="0" step="1" placeholder="0" required />
+        </div>
+        <div class="quick-preset-row no-scrollbar" id="allowancePresetRow">
+          <button type="button" class="pill" data-allowance="500">+₹500</button>
+          <button type="button" class="pill" data-allowance="1000">+₹1,000</button>
+          <button type="button" class="pill" data-allowance="2000">+₹2,000</button>
+          <button type="button" class="pill" data-allowance="5000">+₹5,000</button>
+        </div>
+      </div>
+
+      <label class="checkbox-row" id="saveAsDefaultWrap">
+        <input type="checkbox" id="saveAsDefaultCheckbox" checked />
+        <span>Also remember as my default monthly allowance</span>
+      </label>
+
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-primary btn-full">Save Allowance</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 4: MONTH-END SUMMARY & RESET / START NEW MONTH
+       ==================================================================== -->
+  <div id="summaryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="summaryModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="summaryModalTitle" class="modal-title">Month Summary</h2>
+          <p id="summaryMonthSubtitle" class="field-hint" style="margin:2px 0 0;">December 2026</p>
+        </div>
+        <button type="button" class="icon-btn" data-close="summaryModal" aria-label="Close">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="summary-hero">
+        <div class="donut-wrap" id="summaryDonut"></div>
+        <div class="summary-metrics">
+          <div class="summary-metric-row">
+            <span>Allowance</span>
+            <strong id="sumAllowance" class="tabular">₹0</strong>
+          </div>
+          <div class="summary-metric-row">
+            <span>Total Spent</span>
+            <strong id="sumSpent" class="tabular" style="color:var(--accent-rose);">₹0</strong>
+          </div>
+          <div class="summary-metric-row">
+            <span id="sumRemainingLabel">Saved</span>
+            <strong id="sumRemaining" class="tabular" style="color:var(--accent-emerald-bright);">₹0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Category Breakdown</span>
+        <div id="summaryCategoryList" class="cat-breakdown"></div>
+      </div>
+
+      <div class="btn-grid-2">
+        <button id="copyReportBtn" type="button" class="btn btn-secondary btn-full">Copy Report</button>
+        <button id="exportMonthCsvBtn" type="button" class="btn btn-secondary btn-full">Month CSV</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <p class="field-label" style="margin:0;">Reset / Start New Month</p>
+        <div class="field">
+          <label class="field-label" for="nextMonthAllowanceInput" style="font-weight:500;">Starting allowance for next month (₹)</label>
+          <input id="nextMonthAllowanceInput" class="input tabular" type="number" inputmode="decimal" min="0" step="1" placeholder="4000" />
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="carryForwardCheckbox" />
+          <span id="carryForwardLabel">Carry forward remaining balance (₹0)</span>
+        </label>
+        <button id="startNewMonthBtn" type="button" class="btn btn-primary btn-full">Archive &amp; Start Next Month</button>
+        <button id="resetCurrentMonthBtn" type="button" class="btn btn-danger btn-full btn-sm">Clear This Month's Entries &amp; Restart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast / Undo Region -->
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Main ES Module (Firebase v10+ Modular SDK + Local Offline Engine) -->
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
